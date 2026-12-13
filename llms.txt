@@ -1,0 +1,25 @@
+# github-app-ci-auth
+
+> Replace personal access tokens in GitHub Actions CI with per-team, read-only GitHub Apps. A composite action mints a one-hour, read-only, scope-verified installation token per job; a standard-library Python script (Linux, macOS, Windows) creates, installs and stores each team's app without the key ever touching disk.
+
+## Start here
+- [README](README.md): what it is, why, security highlights
+- [AGENTS.md](AGENTS.md): commands, layout, conventions, invariants for AI agents
+- [QUICK_START.md](QUICK_START.md): step-by-step onboarding and PAT replacement patterns
+
+## Design and security
+- [Architecture and decisions](docs/architecture.md)
+- [Security model, residual risk, incident response](docs/security.md)
+- [Write apps for cross-repository automation](docs/write-access.md)
+- [Current state and gotchas](docs/dev/STATUS.md)
+
+## Code
+- [action.yml](action.yml): composite action
+- [scripts/onboard.py](scripts/onboard.py): onboarding script
+- [scripts/validate_inputs.py](scripts/validate_inputs.py), [scripts/verify_scope.py](scripts/verify_scope.py): action steps
+- [scripts/check.py](scripts/check.py): offline guardrails
+- [tests/test_security_controls.py](tests/test_security_controls.py): unit tests
+
+## Optional
+- [Using this repo with AI agents](docs/using-with-ai.md)
+- [CHANGELOG](CHANGELOG.md), [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md)

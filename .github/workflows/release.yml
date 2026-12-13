@@ -1,0 +1,47 @@
+name: Release
+# Publishes a GitHub release when a version tag (v1.2.3) is pushed, using that version's CHANGELOG
+# section as the notes. Teams pin the tag's commit SHA; tags are protected by a ruleset.
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Offline checks
+        run: python scripts/check.py
+      - name: Check the version matches the onboarding script
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          grep -q "^ACTION_VERSION = '${TAG}'$" scripts/onboard.py \
+            || { echo "::error::ACTION_VERSION in scripts/onboard.py is not ${TAG}"; exit 1; }
+      - name: Extract release notes from CHANGELOG.md
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python - <<'EOF'
+          import os, re, sys
+          tag = os.environ['TAG']
+          text = open('CHANGELOG.md', encoding='utf-8').read()
+          match = re.search(rf'^## {re.escape(tag)}\b.*?\n(.*?)(?=^## |\Z)', text, re.M | re.S)
+          if not match or not match[1].strip():
+              sys.exit(f'::error::No CHANGELOG.md section for {tag}')
+          open('notes.md', 'w', encoding='utf-8').write(match[1].strip() + '\n')
+          EOF
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --notes-file notes.md

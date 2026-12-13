@@ -1,0 +1,38 @@
+# Example CI workflow using the GitHub App read token instead of a PAT.
+# Copy the steps marked "add" into your existing job. Replace <sha> with the
+# commit SHA from QUICK_START.md; keep the full SHA so the action can't change under you.
+# Replace <APP> with your app's settings prefix, e.g. ACME_PAYMENTS_CI_READ.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # add: otherwise checkout's token overrides the app token
+
+      - name: Get read token # add
+        uses: gsutay/github-app-ci-auth@<sha> # add
+        with:
+          client-id: ${{ vars.<APP>_CLIENT_ID }}
+          private-key: ${{ secrets.<APP>_PRIVATE_KEY }}
+          repositories: ${{ vars.<APP>_REPOS }}
+
+      # From here, git clones of the listed repositories just work, and so do tools that
+      # fetch with git: Go modules, npm/yarn git dependencies, pip git URLs, submodules.
+      - name: Go example
+        env:
+          GOPRIVATE: github.com/acme/*
+        run: go mod download
+
+      # Docker builds: pass the token as a build secret, never as a build argument.
+      # The Dockerfile reads it with RUN --mount=type=secret,id=github_token,env=GH_APP_TOKEN;
+      # see QUICK_START.md, "Docker builds".
+      - name: Docker example
+        run: docker buildx build --secret id=github_token,env=GH_APP_TOKEN .

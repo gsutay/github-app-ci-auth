@@ -1,0 +1,37 @@
+name: Action self-test
+# Runs this repository's action against the app configured for this repository.
+# SELF_TEST_APP_PREFIX names that app's settings (e.g. GSUTAY_SELFTEST_CI_READ);
+# the job skips until it is set.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  self-test:
+    if: vars.SELF_TEST_APP_PREFIX != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get read token
+        uses: ./
+        with:
+          client-id: ${{ vars[format('{0}_CLIENT_ID', vars.SELF_TEST_APP_PREFIX)] }}
+          private-key: ${{ secrets[format('{0}_PRIVATE_KEY', vars.SELF_TEST_APP_PREFIX)] }}
+          repositories: ${{ vars[format('{0}_REPOS', vars.SELF_TEST_APP_PREFIX)] }}
+      - name: Read each repository with git
+        env:
+          OWNER: ${{ github.repository_owner }}
+          REPOS: ${{ vars[format('{0}_REPOS', vars.SELF_TEST_APP_PREFIX)] }}
+        run: |
+          set -euo pipefail
+          export GIT_TERMINAL_PROMPT=0
+          for repo in ${REPOS//,/ }; do
+            git ls-remote "https://github.com/$OWNER/$repo" HEAD > /dev/null
+            echo "PASS: read $OWNER/$repo"
+          done

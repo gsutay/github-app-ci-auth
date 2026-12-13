@@ -1,0 +1,81 @@
+name: GitHub App read token
+description: >-
+  Replace a CI personal access token. Mints a one-hour, read-only GitHub App
+  installation token for the listed repositories, verifies its scope, and
+  (by default) sets up git so clones and dependency fetches use it.
+author: gsutay
+branding:
+  icon: lock
+  color: blue
+
+inputs:
+  client-id:
+    description: The GitHub App client ID, from the <APP>_CLIENT_ID variable.
+    required: true
+  private-key:
+    description: The GitHub App private key, from the <APP>_PRIVATE_KEY secret.
+    required: true
+  repositories:
+    description: >-
+      Repositories the job needs to read, by name, separated by commas or
+      newlines. They must be in this workflow's organization. Use the
+      <APP>_REPOS variable.
+    required: true
+  configure-git:
+    description: >-
+      Set up git to use the token for https://github.com, and export it as
+      GH_APP_TOKEN to later steps. Set to 'false' to only output the token.
+    required: false
+    default: 'true'
+
+outputs:
+  token:
+    description: The installation token. Masked in logs; revoked when the job ends.
+    value: ${{ steps.token.outputs.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: Validate inputs
+      id: inputs
+      shell: bash
+      env:
+        INPUT_REPOSITORIES: ${{ inputs.repositories }}
+        INPUT_CLIENT_ID: ${{ inputs.client-id }}
+        OWNER: ${{ github.repository_owner }}
+      run: python3 "$GITHUB_ACTION_PATH/scripts/validate_inputs.py"
+
+    # Contents read-only is fixed here on purpose. Teams cannot widen it.
+    - name: Create installation token
+      id: token
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      with:
+        client-id: ${{ inputs.client-id }}
+        private-key: ${{ inputs.private-key }}
+        owner: ${{ github.repository_owner }}
+        repositories: ${{ steps.inputs.outputs.repositories }}
+        permission-contents: read
+        skip-token-revoke: false
+
+    - name: Verify token scope
+      shell: bash
+      env:
+        GH_TOKEN: ${{ steps.token.outputs.token }}
+        OWNER: ${{ github.repository_owner }}
+        EXPECTED_REPOSITORIES: ${{ steps.inputs.outputs.repositories }}
+      run: python3 "$GITHUB_ACTION_PATH/scripts/verify_scope.py"
+
+    # The helper reads the token from the environment when git asks for it, so the
+    # token is never written into a git config file.
+    - name: Configure git
+      if: inputs.configure-git == 'true'
+      shell: bash
+      env:
+        TOKEN: ${{ steps.token.outputs.token }}
+      run: |
+        echo "GH_APP_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+        key='credential.https://github.com.helper'
+        git config --global --unset-all "$key" || true
+        git config --global --add "$key" ''
+        git config --global --add "$key" '!f() { test "$1" = get || exit 0; echo username=x-access-token; echo "password=${GH_APP_TOKEN}"; }; f'
+        echo "git configured for https://github.com; token exported as GH_APP_TOKEN"

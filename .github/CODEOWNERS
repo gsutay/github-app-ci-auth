@@ -1,0 +1,3 @@
+# Default owner for all files.
+# Enable required code-owner review in repository rulesets.
+* @gsutay

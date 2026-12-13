@@ -1,0 +1,32 @@
+# GitHub App token check: proves the app works before you change your real CI.
+# Save as .github/workflows/gh-app-token-check.yml. scripts/onboard.py can add it for you.
+# Replace <sha> with this repository's commit SHA and <APP> with your app's settings prefix
+# (shown by scripts/onboard.py, e.g. ACME_PAYMENTS_CI_READ).
+name: GitHub App token check
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Get read token
+        uses: gsutay/github-app-ci-auth@<sha>
+        with:
+          client-id: ${{ vars.<APP>_CLIENT_ID }}
+          private-key: ${{ secrets.<APP>_PRIVATE_KEY }}
+          repositories: ${{ vars.<APP>_REPOS }}
+      - name: Read each repository with the token
+        env:
+          OWNER: ${{ github.repository_owner }}
+          REPOS: ${{ vars.<APP>_REPOS }}
+        run: |
+          set -euo pipefail
+          export GIT_TERMINAL_PROMPT=0
+          for repo in ${REPOS//,/ }; do
+            git ls-remote "https://github.com/$OWNER/$repo" HEAD > /dev/null
+            echo "PASS: CI can read $OWNER/$repo with the app (no PAT used)"
+          done
