@@ -158,6 +158,9 @@ If this saved you from a PAT, a ⭐ helps others find it.
 - **[gh-cli-oauth-setup](https://github.com/gsutay/gh-cli-oauth-setup)**: the same idea for people
   instead of CI. It sets up GitHub CLI with expiring OAuth tokens in the OS keyring, so no developer
   needs a PAT.
+- **[detect-secrets-enterprise](https://github.com/gsutay/detect-secrets-enterprise)**: roll out
+  secret scanning with detect-secrets across an enterprise: a hash-locked developer setup for Linux,
+  macOS and Windows, plus the phased rollout playbook.
 
 ## Contributing, security and license
 
