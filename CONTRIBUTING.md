@@ -47,9 +47,10 @@ release's SHA (Dependabot does this for them).
 - **Rulesets:** `main` needs a pull request and the CI checks; `v*` tags can be created only by
   maintainers and never moved or deleted, so a released version always means the same code.
 - **Private vulnerability reporting** is on (Settings → Code security), for [SECURITY.md](SECURITY.md).
-- **The self-test app (optional):** the repository variable `SELF_TEST_APP_PREFIX` names it. Its secret
-  and variables are `<PREFIX>_PRIVATE_KEY`, `<PREFIX>_CLIENT_ID` and `<PREFIX>_REPOS`. Without it,
-  the self-test job is skipped.
+- **The self-test app (optional):** a read app for this repository, stored under fixed names:
+  variables `SELF_TEST_CLIENT_ID` and `SELF_TEST_REPOS`, secret `SELF_TEST_PRIVATE_KEY`. Without
+  them, the self-test job is skipped. The workflow names the secret literally on purpose: a
+  computed name (`secrets[...]`) makes GitHub expose every repository secret to the runner.
 
 ## License
 

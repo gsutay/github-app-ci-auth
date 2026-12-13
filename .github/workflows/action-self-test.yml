@@ -1,7 +1,8 @@
 name: Action self-test
-# Runs this repository's action against the app configured for this repository.
-# SELF_TEST_APP_PREFIX names that app's settings (e.g. GSUTAY_SELFTEST_CI_READ);
-# the job skips until it is set.
+# Runs this repository's action against a test app configured for this repository, with fixed
+# setting names: variables SELF_TEST_CLIENT_ID and SELF_TEST_REPOS, secret SELF_TEST_PRIVATE_KEY.
+# The job skips until SELF_TEST_CLIENT_ID is set. Secrets are referenced by literal name only:
+# a computed name (secrets[...]) makes GitHub pass every secret to the runner.
 on:
   push:
     branches: [main]
@@ -11,7 +12,7 @@ permissions:
   contents: read
 jobs:
   self-test:
-    if: vars.SELF_TEST_APP_PREFIX != ''
+    if: vars.SELF_TEST_CLIENT_ID != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -21,13 +22,13 @@ jobs:
       - name: Get read token
         uses: ./
         with:
-          client-id: ${{ vars[format('{0}_CLIENT_ID', vars.SELF_TEST_APP_PREFIX)] }}
-          private-key: ${{ secrets[format('{0}_PRIVATE_KEY', vars.SELF_TEST_APP_PREFIX)] }}
-          repositories: ${{ vars[format('{0}_REPOS', vars.SELF_TEST_APP_PREFIX)] }}
+          client-id: ${{ vars.SELF_TEST_CLIENT_ID }}
+          private-key: ${{ secrets.SELF_TEST_PRIVATE_KEY }}
+          repositories: ${{ vars.SELF_TEST_REPOS }}
       - name: Read each repository with git
         env:
           OWNER: ${{ github.repository_owner }}
-          REPOS: ${{ vars[format('{0}_REPOS', vars.SELF_TEST_APP_PREFIX)] }}
+          REPOS: ${{ vars.SELF_TEST_REPOS }}
         run: |
           set -euo pipefail
           export GIT_TERMINAL_PROMPT=0
