@@ -10,7 +10,8 @@ agent. Read before starting; update before stopping. History lives in Git and th
   the onboarding script for any organization, adds Windows support and `--action-repo`, and adds
   3-OS CI.
 - **Production history (before going public):** used inside a large GitHub Enterprise Cloud
-  enterprise as the self-service PAT replacement for about a dozen CI teams. Verified live there:
+  enterprise (five major products, on-premises and SaaS, plus many open-source projects) as the
+  self-service PAT replacement for its CI teams. Verified live there:
   - the manifest flow works, and the key is stored without touching disk
   - tokens are narrowed to the listed repositories and revoked at job end, with no token values in logs
   - setting names are derived from the app name, and the never-overwrite check works

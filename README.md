@@ -13,8 +13,9 @@
 [![clones](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/gsutay/repo-stats/main/badges/github-app-ci-auth-clones.json)](https://github.com/gsutay/repo-stats)
 [![views](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/gsutay/repo-stats/main/badges/github-app-ci-auth-views.json)](https://github.com/gsutay/repo-stats)
 
-> **In production:** I designed and built this toolkit as the PAT-replacement path for a large
-> GitHub Enterprise Cloud (GHEC) enterprise. About a dozen CI teams onboarded themselves with it,
+> **In production:** I designed and built this toolkit as the PAT-replacement path for
+> a large GitHub Enterprise Cloud (GHEC) enterprise that supports five major products, on-premises
+> and SaaS, plus many open-source projects. Its CI teams onboarded themselves with it,
 > using read apps for private dependencies and separate write apps for cross-repository automation.
 > This public version is generalized for any GitHub organization, on GHEC or github.com.
 
